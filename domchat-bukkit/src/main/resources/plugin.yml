@@ -1,0 +1,6 @@
+name: domchat
+version: 1.4.0
+main: net.domchat.bukkit.DomChatBukkit
+api-version: '1.21'
+description: このサーバーの発言を proxy の domchat へ渡し、全サーバーへ配ってもらう
+softdepend: [Towny, TownyChat, DiscordSRV]

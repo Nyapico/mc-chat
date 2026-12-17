@@ -1,0 +1,9 @@
+{
+  "id": "domchat",
+  "name": "DomChat",
+  "version": "1.4.0",
+  "description": "hub / main / sigen のチャットと入退出を統合する",
+  "authors": ["Nyapico_"],
+  "dependencies": [],
+  "main": "net.domchat.proxy.DomChatProxy"
+}

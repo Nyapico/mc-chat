@@ -1,0 +1,38 @@
+# domchat（バックエンド側 / hub・main・sigen に入れる）
+#
+# true にすると、このサーバーの発言はプレイヤーへ直接は表示されなくなり、
+# proxy の domchat が [サーバー名]<MCID> 内容 の形で全サーバーへ配る。
+# コンソールのログと DiscordSRV への転送はこれまで通り動く。
+#
+# ⚠ proxy 側に domchat が入っていないと、発言が誰にも見えなくなる。
+#   配置は必ず proxy を先に、バックエンドを後に。
+#   開発機で単騎（プロキシ無し）で起動するときは false にすること。
+enabled: true
+
+# --- 町/国チャットまわり（1.1.0 から）---------------------------------------
+
+# Towny がいるサーバー（main）で、
+#   ・TownyChat の /tc /nc の発言を、他サーバーに居る同じ町・国の人へも届ける
+#   ・誰がどの町・国に居るかを proxy へ送る（全体チャットの国名表示に使う）
+# auto = Towny が入っていれば有効。true / false で固定もできる
+towny-bridge: auto
+
+# 所属表を送り直す間隔（分）。所属が変わったときは即座に送るので、これは取りこぼしの保険
+snapshot-interval-minutes: 10
+
+# Towny が**入っていない**サーバー（hub / sigen）で登録するコマンド。
+# main では TownyChat が同じコマンドを持っているので、この設定は使われない。
+#   tc = タウンチャット / nc = ネーションチャット / ac = 同盟チャット / g = 全体へ戻る
+# ⚠ ac は OpenInv の /ac（anychest）と衝突するため既定では入れていない。
+#   入れても、先に登録されている側が勝って警告が出るだけで、上書きはしない
+channel-commands:
+  - tc
+  - nc
+  - g
+
+# 全体チャットを proxy の Discord 中継へ渡す（1.3.0）。対象台では true にする。
+# proxy の discord.enabled / servers も設定し、DiscordSRV 側の重複中継を止めてから有効にする。
+discord-public:
+  enabled: false
+  # 死亡文（日本語に訳したもの）も入退出と同じ埋め込みで送る（1.4.0）。enabled が true のときだけ効く
+  deaths: true

@@ -1,0 +1,60 @@
+# domchat（proxy 側）
+#
+# バックエンドから届いた発言を [サーバー名]<MCID> 内容 の形にして全サーバーへ配る。
+# ネットワークへの参加・退出も同じ書式で流す（サーバー間の移動は流さない）。
+
+# velocity.toml のサーバー名 -> 表示するタグ
+servers:
+  hub: hub
+  main: main
+  sigen: sigen
+
+# ここに居る間は、発言も入退出も流さないし、届けもしない
+# ダンジョン系は中の会話を外に出さず、外の会話も持ち込まない
+ignored-servers:
+  - queue
+  - DungeonHub
+  - dun1
+  - dun2
+  - dun3
+  - dun4
+  - dun5
+
+# &0-&f &l &r が使える。%message% には色コードを効かせない（発言者が色を出せないように）
+#
+# 使える差し込み:
+#   %server%        サーバータグ（上の servers:）
+#   %player%        MCID
+#   %nationprefix%  下の nation-prefix。国に所属していなければ丸ごと空になる
+#   %nation%        国名     %nationtag% 国タグ（無ければ国名）    %town% 町名
+#
+# 所属は main の Towny から届く。一度も main に入っていない人には国名が付かない
+formats:
+  chat: "&8[&b%server%&8]&r %nationprefix%<%player%> %message%"
+  join: "&8[&b%server%&8]&r &e%player% が参加しました"
+  quit: "&8[&b%server%&8]&r &e%player% が退出しました"
+
+  # 国に所属しているときだけ %nationprefix% に差し込まれる
+  nation-prefix: "&6[%nationtag%]&r "
+
+  # 町/国/同盟チャンネル。main では TownyChat が配り、他サーバーへはこの書式で届く。
+  # main での見え方（Towny の config.yml の chat セクション）と揃えること
+  town-chat: "&f[&3TC&f]&r %nationprefix%<%player%> &b%message%"
+  nation-chat: "&f[&6NC&f]&r %nationprefix%<%player%> &e%message%"
+  alliance-chat: "&f[&dAC&f]&r %nationprefix%<%player%> &d%message%"
+
+  # hub / sigen で /tc /nc を打った人が、町にも国にも入っていなかったとき
+  no-membership: "&c所属している町・国がありません"
+
+# Discord とゲームの相互中継（proxy が REST で送受信する）
+discord:
+  enabled: false
+  channel-id: "000000000000000000"
+  servers: [main, hub, sigen, halloween]  # velocity.toml の名前。全体チャット・参加退出を送る
+  webhook: true                         # MCID と顔画像で投稿。false は従来の Bot 投稿
+  presence: true                         # 参加・退出も送る
+                                         # 死亡文は対象台の domchat（バックエンド）の discord-public.deaths で送る（1.4.0）
+  inbound: true                          # Discord の発言をゲームへ流す
+  poll-seconds: 2                        # 1〜30 に丸める
+  inbound-format: "&9[Discord]&r <%player%> %message%"
+# トークンは plugins/domchat/discord.token（1行）。無ければ環境変数 DOMCHAT_DISCORD_BOT_TOKEN
